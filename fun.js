@@ -1,0 +1,3 @@
+/* Аффирмации и шутки на главной */
+const Fun = { k:"aff", card(){ return `<section class="card fun" id="fun">${this.html()}</section>`; }, html(){ const a=this.k==="aff"; return `<div class="chips"><button class="chip ${a?"on":""}" data-fun="aff">Аффирмация</button><button class="chip ${a?"":"on"}" data-fun="joke">Шутка про наших</button></div><p class="aff">${esc(Care.any(a?LOVE.aff:JOKES))}</p>`; } };
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-fun]"); if (!b) return; Fun.k=b.dataset.fun; const old=$("#fun .aff")?.textContent; let h; do h=Fun.html(); while (old && h.includes(esc(old))); $("#fun").innerHTML=h; $(`[data-fun=${Fun.k}]`).focus({ preventScroll:true }); });

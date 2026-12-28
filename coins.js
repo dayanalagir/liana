@@ -1,0 +1,3 @@
+/* Значки монет */
+const COIN_B='<svg class="coin" viewBox="0 0 32 32" role="img" aria-label="русалочьи монетки"><circle cx="16" cy="16" r="14" fill="#D9A02B"/><circle cx="16" cy="16" r="11" fill="#F4CB62"/><path d="M16 25q-2-6-1-9-6-1-8-7 5 0 9 5 4-5 9-5-2 6-8 7 1 3-1 9z" fill="#1F8F7A"/></svg>';
+const COIN_Z='<svg class="coin" viewBox="0 0 32 32" role="img" aria-label="вершины"><circle cx="16" cy="16" r="15" fill="#2F6F8F"/><path d="M4 24l8-13 4 5 4-7 8 15q-12 7-24 0z" fill="#DCE8EF"/><path d="M12 11l-3 5 3-1 2 2 1-2zM20 9l-3 6 3-1 2 2 1-1z" fill="#fff"/><circle cx="24" cy="8" r="2.500" fill="#F4CB62"/></svg>';
