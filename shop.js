@@ -10,7 +10,7 @@ window.SHOP = {
     { id:"rest",  z:2,  name:"Отпуск на неделю", about:"Друзья сыты 7 дней, а сроки домашек сдвигаются", on:"Уйти в отпуск" },
     { id:"skip",  z:3,  name:"Пропуск урока", about:"Урок засчитан, его слова уходят в повторение. Включается на главной", }
   ],
-  items:SHOPIT(SHOPW.items), pals:SHOPIT(SHOPW.pals), colors:SHOPW.colors, themes:SHOPW.themes };
+  items:SHOPIT(SHOPW.items), pals:SHOPIT(SHOPW.pals), colors:SHOPW.colors, themes:SHOPW.themes.filter(t=>t[0]!=="night") };
 if (CONFIG.testTimer===false) SHOP.help = SHOP.help.filter(x=>x.id!=="time");
 
 const Shop = {

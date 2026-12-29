@@ -83,7 +83,7 @@ window.PRESET = { d:"2026-12-29", ok:20, all:48, pc:42, lv:"A1+", feel:"Норм
   sec:{ "Узнаю":[7,18], "Скажу сама":[4,18], "Слышу":[3,3], "Слова":[3,6], "Читаю":[3,3] },
   tags:{ questions:{know:1,say:1}, now:{know:1,say:0}, quantity:{know:1,say:0}, past:{know:1,say:0}, pastcont:{know:0,say:0}, usedto:{know:0,say:0}, modals:{know:0,say:1}, polite:{know:0,say:0}, compare:{know:1,say:1}, future:{know:0,say:0}, if:{know:0,say:1}, ingto:{know:0,say:0}, perfect:{know:0,say:0}, perfect2:{know:0,say:0}, which:{know:1,say:0}, ask:{know:0,say:0}, passive:{know:1,say:0}, story:{know:0,say:0} },
   known:[] };
-window.CLORDER = ["pron","be","past","want","s","shall","going","qty","was","used","ask","must","cond","ing","than","ever","since","link","passive","give"];
+window.CLORDER = ["pron","be","past","want","s","shall","going","qty","was","used","ask","must","cond","ing","than","ever","since","link","passive","give","ppc","had","rep","would","wish","third","shd","use3","ger","soft"];
 
 window.GUESTS = [
 { id:"yetia", n:"Снежный бухгалтер", h:"yetia", m:1, s:"Спустился с ледника сдать отчёт. Просит чаю, но холодного.", t:[["Hello. I'm from the glacier. Is it always so hot here?","Здравствуйте. Я с ледника. Здесь всегда так жарко?"],["I need to send a report. Do you have a computer?","Мне нужно отправить отчёт. У вас есть компьютер?"],["Thank you. Would you like some ice?","Спасибо. Хотите льда?"]], a:["No, it isn't. Today it's…","Yes, I do. It's in / on…","Yes, please. / No, thanks. I'm…"] },

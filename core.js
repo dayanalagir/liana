@@ -18,7 +18,7 @@ const STEP_MOVE = [[0,1,2,3,4,5,7,10,11,12],[0,1,2,3,4,5,6,7,9,10,12,13,14]];
 function up(o){ if (!o || !o.lessons || (o.sv||0)>=2) return o; for (const [id,p] of Object.entries(o.lessons)) { const m=STEP_MOVE[+id>30?1:0]; if (p.step) p.step=m[p.step]??p.step; if (p.skip) p.skip=p.skip.map(i=>m[i]??i); } if (o.mins<60) o.mins=60; o.sv=2; return o; }
 const stepsOf = () => window.CONFIG.steps;
 const modById = id => window.COURSE.find(m => m.id===+id);
-const LEVEL_TEST = { 5:"mid", 8:"final" };
+const LEVEL_TEST = { 5:"mid", 8:"final", 12:"b1", 17:"b2" };
 const examName = k => window.EXAMS[k] ? "Тест: "+window.EXAMS[k].name : `Тест модуля ${k.slice(1)}`;
 
 const ICON = {
@@ -99,7 +99,7 @@ function mergeState(a, b){
   if (!b) return a; const e=o=>o.earned?.b||0, [x,y]=e(b)>e(a)||(e(b)===e(a)&&(b.at||0)>(a.at||0)) ? [b,a] : [a,b], out={ ...y, ...x }, keys=k=>new Set([...Object.keys(y[k]||{}),...Object.keys(x[k]||{})]);
   const map=(k,better)=>{ out[k]={}; for (const i of keys(k)) { const p=x[k]?.[i], q=y[k]?.[i]; out[k][i]=p===undefined?q:q===undefined?p:better&&better(q,p)?q:p; } };
   const further=(q,p)=>!!q.done!==!!p.done?!!q.done:(q.step||0)>(p.step||0);
-  map("lessons",further); map("pr",further); map("cl",(q,p)=>(q.n||0)>(p.n||0)||(!!q.done&&!p.done)); map("voc",(q,p)=>(q.n||0)>(p.n||0)||(!!q.done&&!p.done)||(q.s||0)>(p.s||0)); map("tests",(q,p)=>(q.best||0)>(p.best||0)); map("srs",(q,p)=>(q.ok||0)+(q.bad||0)>(p.ok||0)+(p.bad||0)); map("calls",(q,p)=>q.ok&&!p.ok); map("spk",(q,p)=>q.ok&&!p.ok); ["phon","vid","tr","lab","weeks","mar","gym","guest","band","min"].forEach(k=>map(k));
+  map("lessons",further); map("pr",further); ["quest","role","sit","tipd","star"].forEach(k=>map(k)); map("fixd",(q,p)=>q.d>p.d||(q.d===p.d&&q.ok>p.ok)); map("gra",(q,p)=>q.all>p.all); map("prac",(q,p)=>q.n>p.n); map("help",(q,p)=>q.n>p.n||q.lv>p.lv); map("hard",(q,p)=>q.d>p.d||(q.d===p.d&&(q.n||0)>(p.n||0))); map("cl",(q,p)=>(q.n||0)>(p.n||0)||(!!q.done&&!p.done)); map("voc",(q,p)=>(q.n||0)>(p.n||0)||(!!q.done&&!p.done)||(q.s||0)>(p.s||0)); map("tests",(q,p)=>(q.best||0)>(p.best||0)); map("srs",(q,p)=>(q.ok||0)+(q.bad||0)>(p.ok||0)+(p.bad||0)); map("calls",(q,p)=>q.ok&&!p.ok); map("spk",(q,p)=>q.ok&&!p.ok); ["phon","vid","tr","lab","weeks","mar","gym","guest","band","min"].forEach(k=>map(k));
   out.days={}; for (const d of keys("days")) { const p=x.days?.[d], q=y.days?.[d]; out.days[d]=!p?q:!q?p:{ ...q, ...p, sec:Math.max(p.sec||0,q.sec||0), b:Math.max(p.b||0,q.b||0), act:[...new Set([...(q.act||[]),...(p.act||[])])] }; }
   for (const k of ["notes","writ","msgs","tasks","coupons","custom","mist","owned","applied","asks"]) { const seen=new Set(), id=o=>o&&o.id&&k!=="coupons"?o.id:JSON.stringify(o); out[k]=[...(y[k]||[]).filter(o=>!(x[k]||[]).some(z=>id(z)===id(o))),...(x[k]||[])].filter(o=>!seen.has(id(o))&&seen.add(id(o))); }
   return out;

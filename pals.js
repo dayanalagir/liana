@@ -3,7 +3,7 @@ const Pals = {
   keys:window.PALKEYS, RU:window.PALSUP,
   st(k){ S.pals ||= {}; return S.pals[k] ||= { v:50, t:Date.now() }; },
   level(k){ const p = this.st(k); return Math.max(0, Math.min(100, p.v - Math.max(0, Date.now()-p.t)/864e5*10)); },
-  mood(k){ if (k==="sofa") return this.away()>3 && !Shop.resting() ? 1 : 3; const v = this.level(k); return v>=60 ? 3 : v>=25 ? 2 : v>0 ? 1 : 0; },
+  mood(k){ if (k!=="sofa"&&!this.keys.includes(k)) return 3; if (k==="sofa") return this.away()>3 && !Shop.resting() ? 1 : 3; const v = this.level(k); return v>=60 ? 3 : v>=25 ? 2 : v>0 ? 1 : 0; },
   away(){ const d = Object.keys(S.days).filter(x=>S.days[x].act?.length).sort().at(-1); return d ? Math.round((new Date(dayKey())-new Date(d))/864e5) : 0; },
   word(k){ return PALS[k].w[this.mood(k)]; }, name(k){ return Care.ofDay(PALS[k].names); },
   line(k){ const m = this.mood(k), p = PALS[k]; return Care.any(m===3 ? p.ok : m===2 ? p.low||p.ok : p.sad); },
