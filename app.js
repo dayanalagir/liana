@@ -225,10 +225,10 @@ const Rec = { r:null, async start(cb){ stopAll(); if (!navigator.mediaDevices?.g
 /* Виджет: слушаем образец, записываем себя, сравниваем */
 function recorder(box, onRec){
   let url; const idle = () => box.innerHTML = `<div class="rec"><button class="round big" aria-label="Начать запись">${ICON.mic}</button><div><b>Нажмите и говорите</b><br><span class="small soft">Второе нажатие остановит запись</span></div></div><div class="out"></div>`;
-  idle(); const bind = () => { const b=$(".round",box); b.onclick = async()=>{ if (Rec.r) return Rec.stop();
+  idle(); const bind = () => { const b=$(".round",box); b.onclick = async()=>{ if (Rec.r) return Rec.stop(); if (b.dataset.busy) return; b.dataset.busy=1; $("b",box).textContent="Нажмите «Разрешить», если телефон спросит"; setTimeout(()=>{ delete b.dataset.busy; },15000);
     try { await Rec.start(blob=>{ b.classList.remove("on","pulse"); b.innerHTML=ICON.mic; $("b",box).textContent="Записать ещё раз"; if (url) URL.revokeObjectURL(url); url=URL.createObjectURL(blob); $(".out",box).innerHTML=`<p style="margin-top:.9rem" class="small soft">Ваша запись:</p><audio controls src="${url}"></audio>`; onRec(blob); });
-      b.classList.add("on","pulse"); b.innerHTML=ICON.stop; $("b",box).textContent="Идёт запись…"; }
-    catch(e){ $(".out",box).innerHTML=`<p class="badt" style="margin-top:.8rem">Микрофон недоступен. Разрешите доступ к микрофону в браузере или запишите голосовое в мессенджере.</p>`; onRec(null,true); } }; };
+      delete b.dataset.busy; b.classList.add("on","pulse"); b.innerHTML=ICON.stop; $("b",box).textContent="Идёт запись…"; }
+    catch(e){ $(".out",box).innerHTML=`${window.Mic?Mic.why(e):""}`; delete b.dataset.busy; $("b",box).textContent="Попробовать ещё раз"; onRec(null,true); } }; };
   bind();
 }
 const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
