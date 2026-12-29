@@ -54,7 +54,7 @@ const sayBtn = (t,m,cls="") => `<button class="round ${cls}" data-say="${esc(t)}
 const VOC = {}; LESSONS.forEach(l => l.words.forEach(w => { const k = w[0].toLowerCase(); VOC[k] ||= { en:w[0], ipa:w[1], ru:w[2], ex:w[3], exRu:w[4], de:w[5], l:l.id }; }));
 const LEX = new Set(Object.keys(window.GLOSS)); Object.keys(VOC).forEach(k => k.split(" ").forEach(x => LEX.add(x)));
 LESSONS.forEach(l => [...l.txt.s.map(x=>x[0]), ...l.dlg.lines.map(x=>x[1]), l.wr.model, l.sp.model, ...(EXTRA[l.id].fact?.s||[]).map(x=>x[0]), ...(l.phr||[]).map(x=>x[0]), ...(l.wr.tr.flatMap(x=>x[1])), ...l.ex.filter(e=>e[0]!=="c").flatMap(e=>e[0]==="t"||e[0]==="e"||e[0]==="w"?e[2]:e[0]==="r"?[e[1],...e[3]]:[e[1]]), ...l.snd.words].join(" ").toLowerCase().match(/[a-zé']+/g).forEach(x => LEX.add(x)));
-const vocOf = k => VOC[k] || S.custom.find(c => c.en.toLowerCase()===k);
+const vocOf = k => VOC[k] || S.custom.find(c => c.en.toLowerCase()===k) || (typeof Words!=="undefined"?Words.index()[k]:undefined);
 function lookup(tok){
   const t = tok.toLowerCase().replace(/’/g,"'").replace(/^'|'$/g,"");
   for (const c of [t, t.replace(/s$/,""), t.replace(/es$/,""), t.replace(/'s$/,"")]) { if (VOC[c]) return { ...VOC[c], tok:t }; if (window.GLOSS[c]) return { en:t, ru:window.GLOSS[c], tok:t }; }
@@ -67,8 +67,8 @@ const IRR = {}; (window.TRAIN?.irr||[]).forEach(v=>{ IRR[v[1]]||=v[0]; IRR[v[2]]
 function lemmas(t){ const o=[]; if (IRR[t]) o.push(IRR[t]); const put=(b,e)=>o.push(b,b+"e",b.replace(/i$/,"y"),/(.)\1$/.test(b)?b.slice(0,-1):b); for (const e of ["ed","ing","er","est","ly","d","r"]) if (t.length>e.length+2&&t.endsWith(e)) put(t.slice(0,-e.length)); if (t.endsWith("ies")) o.push(t.slice(0,-3)+"y"); return o; }
 const tapWords = s => s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/[A-Za-zé][A-Za-zé'’]*/g, w => `<span class="w" data-w="${esc(w)}">${w}</span>`);
 function srsAdd(k, l){ k = k.toLowerCase(); if (!S.srs[k]) S.srs[k] = { b:0, due:addDays(1), ok:0, bad:0, l }; }
-function srsRate(k, r){ const c = S.srs[k]; if (!c) return; if (r===0) { c.b=0; c.bad++; } else if (r===2) { c.b=Math.min(c.b+1,GAPS.length-1); c.ok++; } else c.ok++; c.due = addDays(r===0?1:GAPS[c.b]); c.last = dayKey(); }
-const dueWords = () => Object.keys(S.srs).filter(k => S.srs[k].due <= dayKey() && vocOf(k)).sort((a,b)=>S.srs[a].b-S.srs[b].b || S.srs[b].bad-S.srs[a].bad);
+function srsRate(k, r){ Mem.rate(k, r); }
+const dueWords = () => Mem.due();
 function mistake(l, q, a, c, kind){ S.mist.push({ d:dayKey(), l, q, a, c, k:kind }); if (S.mist.length>250) S.mist.shift(); save(); }
 
 /* ---------- Проверка ответов ---------- */
@@ -263,7 +263,7 @@ PAGES.home = () => {
   <section class="card row between"><div><b>На этой неделе: ${act} из ${S.goal}</b>${Shop.resting()?` <span class="small soft">отпуск до ${ruDate(S.rest)}</span>`:""}<br><span class="small soft">${act>=S.goal?"Цель выполнена, награда ваша":`Дойдёте до ${S.goal}, получите вершину`}</span></div><div class="week" aria-hidden="true">${[...Array(S.goal)].map((_,i)=>`<span class="${i<act?"on":""}">${i<act?ICON.check:""}</span>`).join("")}</div></section>
   ${Fun.card()}
   ${Boost.menu()}
-  ${due?`<button class="btn wide" data-tab="review">Повторить ${due} ${plural(due,"слово","слова","слов")}</button>`:""}
+  
   ${hw.length?`<section class="card"><h3>Домашка: говорение</h3>${hw.map(x=>`<div class="hw"><span><b>${esc(x.t)}</b><br><span class="small soft">${esc(x.sp.p)}</span><br><span class="small ${Shop.late(x.id)?"badt":"soft"}">${Shop.late(x.id)?"Срок прошёл, но сдать можно: +5 вместо +15":`Сдать до ${ruDate(Shop.due(x.id))}`}</span></span>${Shop.n("hw")?`<button class="link" data-act="hwfr" data-id="${x.id}">Заморозить на 7 дней · у вас ${Shop.n("hw")}</button>`:""}<span class="row"><button class="btn" data-act="hw" data-id="${x.id}">Открыть</button><button class="btn" data-act="hwok" data-id="${x.id}">${ICON.check} Сделано</button></span></div>`).join("")}</section>`:""}</div><div class="mods">
   
   ${MODS.filter(m=>(m.lv||"a2")===Season.cur()).map(m=>{ const t="m"+m.id, tOk=S.tests[t], cl=S.calls[t], md=PREVIEW||modDone(m); const ex=LEVEL_TEST[m.id];
@@ -332,7 +332,7 @@ async function shareRec(blob,name){ if (!blob) return tgOpen(); const ext=blob.t
 function spkMark(id){ if (S.spk[id]) return; S.spk[id]={ d:dayKey(), ok:false }; const c=lessonById(id)&&Shop.late(id)?5:15; earn(c); save(); Sync.soon(); toast(`Домашка сдана! +${c} ${COIN_B}`); }
 const spkBox = id => S.spk[id] ? `<p class="okt" style="margin:0"><b>${S.spk[id].ok?"Даяна получила и засчитала":"Отмечено: отправлено "+ruDate(S.spk[id].d)}</b></p>` : `<div class="row"><button class="btn" data-act="share">Отправить в Telegram</button><button class="btn" data-act="mark">${ICON.check} Сделано, отметить</button></div><p class="small soft" style="margin:0">Можно записать здесь или сразу голосовым в Telegram. Потом нажмите «Сделано».</p>`;
 function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
-function finish(l){ const p=S.lessons[l.id], first=!p.done, gift=S.boost?40:20; if (first) { p.done=dayKey(); earn(S.boost?40:20); S.boost=false; Pals.gain(); save(); Sync.soon(); }
+function finish(l){ const p=S.lessons[l.id], first=!p.done, gift=S.boost?120:60; if (first) { p.done=dayKey(); earn(S.boost?120:60); S.boost=false; Pals.gain(); save(); Sync.soon(); }
   lessonCtx=null; noFoot(); stopAll(); const bonus=first?gift:0, ch=Care.any(CHEER), last=modDone(modById(l.mod))&&!S.tests["m"+l.mod];
   page(`<div class="stack"><p class="kick">Урок ${l.id} пройден</p><h1>Well done, ${esc(CFG.studentEn)}!</h1>${Care.note(Care.any(LOVE.done))}<div class="line">${sayBtn(ch[0])}<p><span class="en">${esc(ch[0])}</span><br><span class="small soft">${esc(ch[1])}</span></p></div>${first?`<p>За завершение урока +${bonus} ${COIN_B}. Новые слова придут на повторение завтра.</p><div class="talk"><i class="pic">${Pals.pic(Pals.keys[0],1)}</i><div><b>${esc(Pals.name(Pals.keys[0]))}</b><p>${esc(Care.any(PALS[Pals.keys[0]].give))} Порции есть для всех.</p><button class="btn" data-tab="cab">Порадовать друзей</button></div></div>`:"<p>Повторение засчитано.</p>"}${Pace.after()}<div class="card"><p><b>Как вам урок?</b></p><div class="chips">${["Легко","Нормально","Трудно"].map(x=>`<button class="chip ${p.mood===x?"on":""}" data-act="mood" data-v="${x}">${x}</button>`).join("")}</div></div>${true?`<button class="btn wide" data-go="more" data-arg="${l.id}">Ещё практика по уроку</button>`:""}<button class="btn wide" data-act="note">Написать заметку</button>${videos(l)}</div>`,
   { mood(b){ p.mood=b.dataset.v; save(); $$("[data-act=mood]").forEach(x=>x.classList.toggle("on",x===b)); }, note:()=>noteForm(S.notes.find(n=>n.l===l.id)||{l:l.id,t:""},closeSheet), vid:vidAct });
