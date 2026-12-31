@@ -108,7 +108,7 @@ function shell(){
 let backFn = null, depth = 0;
 function page(html, acts={}){ backFn = null; Explain.it=Explain.next; Explain.next=null; depth++; onClick = acts; V.innerHTML = html; scrollTo(0,0); }
 const PAGES = {};
-function go(name, ...a){ Clinic.cur=null; clearInterval(Lab.t); clearTimeout(Lab.t2); document.body.dataset.p=name; stopAll(); closeSheet(); Rec.kill(); $("#foot").innerHTML=""; $("#foot").className=""; if (["home","review","dict","cab"].includes(name)) tab = name; else if (["gym","mar","fic","lab","train","diag","take","mic1","guests","kino","ideas","voc","club","screen","gossip","box","min","climb","tables","fix","quest","talk","role","sit","diary","mist","school","dic","self","film","words"].includes(name)) tab = "home"; leaveLesson(); shell(); PAGES[name](...a); }
+function go(name, ...a){ Clinic.cur=null; clearInterval(Lab.t); clearTimeout(Lab.t2); document.body.dataset.p=name; stopAll(); closeSheet(); Rec.kill(); $("#foot").innerHTML=""; $("#foot").className=""; if (["home","review","dict","cab"].includes(name)) tab = name; else if (["gym","mar","fic","lab","train","diag","take","mic1","guests","kino","ideas","voc","club","screen","gossip","box","min","climb","tables","fix","quest","talk","role","sit","diary","mist","school","dic","self","film","words","mix"].includes(name)) tab = "home"; leaveLesson(); shell(); PAGES[name](...a); }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-say],[data-w],[data-go],[data-tab],[data-act]"); if (!b) return;
   if (b.dataset.say!==undefined) { sayAll.t=null; return void say(b.dataset.say, {m:!!b.dataset.m}); }
